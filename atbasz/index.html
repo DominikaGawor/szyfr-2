@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="pl"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="description" content="Poznaj szyfr Atbasz: jego historię, zasadę działania i wypróbuj interaktywny kalkulator.">
+  <title>Atbasz — tajemnica odwróconego alfabetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f1e8;
+      --paper-deep: #ebe4d6;
+      --card: #fffdf8;
+      --ink: #202c38;
+      --muted: #6d7476;
+      --navy: #223446;
+      --navy-deep: #172634;
+      --gold: #b28a4b;
+      --gold-light: #ddc69b;
+      --line: rgba(32, 44, 56, .13);
+      --shadow: 0 22px 65px rgba(38, 42, 42, .09);
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", "Segoe UI", sans-serif;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.65 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { color: var(--navy-deep); background: #e8d5ae; }
+    .container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+    .section { padding: 112px 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--gold); font-size: 11px; font-weight: 700;
+      letter-spacing: .19em; text-transform: uppercase;
+    }
+    .eyebrow::before { width: 25px; height: 1px; content: ""; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
+    h2 { margin-bottom: 18px; font-size: clamp(2.1rem, 4vw, 3.35rem); line-height: 1.12; letter-spacing: -.035em; }
+    .section-intro { max-width: 560px; margin-bottom: 0; color: var(--muted); font-size: 17px; }
+    .section-heading { max-width: 680px; margin-bottom: 52px; }
+    .section-heading .eyebrow { margin-bottom: 18px; }
+    .section-heading p { max-width: 570px; margin-bottom: 0; color: var(--muted); }
+    .skip-link { position: fixed; z-index: 200; top: -60px; left: 16px; padding: 10px 16px; border-radius: 8px; background: var(--navy); color: white; }
+    .skip-link:focus { top: 16px; }
+
+    .site-header {
+      position: sticky; z-index: 50; top: 0;
+      border-bottom: 1px solid rgba(32, 44, 56, .08);
+      background: rgba(245, 241, 232, .91);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 11px; color: var(--navy); font-size: 14px; font-weight: 700; letter-spacing: .17em; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font-family: var(--serif); font-size: 18px; }
+    .nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
+    .nav a { color: #646d70; font-size: 12px; font-weight: 600; transition: color .2s ease; }
+    .nav a:hover, .nav a:focus-visible { color: var(--gold); }
+    .header-cta { padding: 10px 16px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+    .header-cta:hover { border-color: var(--navy); background: var(--navy); color: white; }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--navy); font-size: 20px; }
+
+    .hero {
+      position: relative; overflow: hidden; min-height: 650px;
+      display: flex; align-items: center; padding: 78px 0 92px;
+      background:
+        radial-gradient(ellipse at 87% 45%, rgba(201, 177, 133, .2), transparent 34%),
+        linear-gradient(115deg, #f8f5ed 0%, #f2ede2 62%, #ece5d7 100%);
+    }
+    .hero::after {
+      position: absolute; right: -120px; bottom: -300px; width: 640px; height: 640px;
+      border: 1px solid rgba(178, 138, 75, .2); border-radius: 50%; content: "";
+      box-shadow: 0 0 0 42px rgba(178, 138, 75, .035), 0 0 0 86px rgba(178, 138, 75, .025);
+      pointer-events: none;
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: 66px; }
+    .hero-copy { max-width: 590px; }
+    .hero-copy .eyebrow { margin-bottom: 24px; }
+    .hero h1 { margin: 0 0 22px; color: var(--navy); font-size: clamp(3.2rem, 6vw, 5.55rem); line-height: .99; letter-spacing: -.055em; }
+    .hero h1 span { display: block; color: var(--gold); font-style: italic; }
+    .hero-copy > p { max-width: 490px; margin-bottom: 30px; color: #687174; font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; }
+    .button {
+      min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+      padding: 0 22px; border: 1px solid var(--navy); border-radius: 99px;
+      background: var(--navy); color: white; font-size: 13px; font-weight: 700;
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: var(--navy-deep); box-shadow: 0 11px 24px rgba(23, 38, 52, .16); }
+    .button-light { border-color: var(--line); background: transparent; color: var(--navy); }
+    .button-light:hover { background: white; color: var(--navy); }
+    .arrow { font-size: 18px; line-height: 1; }
+    .hero-note { display: flex; align-items: center; gap: 11px; margin-top: 45px; color: #747a79; font-size: 12px; }
+    .hero-note strong { color: var(--navy); font-size: 12px; }
+    .note-seal { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--gold-light); border-radius: 50%; color: var(--gold); font-family: var(--serif); font-size: 15px; }
+
+    .cipher-art {
+      position: relative; max-width: 480px; width: 100%; justify-self: end;
+      padding: 30px; border: 1px solid rgba(255,255,255,.62); border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,253,248,.88), rgba(239,232,218,.88));
+      box-shadow: 0 32px 90px rgba(41, 47, 49, .13), inset 0 1px 0 white;
+      transform: rotate(1.3deg);
+    }
+    .cipher-art::before { position: absolute; inset: 12px; border: 1px solid rgba(178,138,75,.16); border-radius: 19px; content: ""; pointer-events: none; }
+    .art-topline { position: relative; display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; color: #7c7d75; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .art-topline span:last-child { color: var(--gold); font-family: var(--serif); font-size: 18px; }
+    .letter-board { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .letter-tile {
+      aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(34,52,70,.09);
+      border-radius: 9px; background: rgba(255,255,255,.63); color: var(--navy);
+      font-family: var(--serif); font-size: clamp(20px, 3vw, 29px);
+      box-shadow: 0 3px 8px rgba(32,44,56,.035);
+    }
+    .letter-tile:nth-child(3n + 2) { color: var(--gold); }
+    .letter-tile:nth-child(5n + 1) { transform: translateY(3px); }
+    .art-rule { height: 1px; margin: 22px 0 17px; background: var(--line); }
+    .art-pair { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--navy); font-family: var(--serif); font-size: clamp(23px, 3.4vw, 32px); letter-spacing: .08em; }
+    .art-pair small { color: var(--gold); font: 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+    .art-foot { display: flex; justify-content: space-between; margin-top: 22px; color: #7f817d; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+    .floating-seal { position: absolute; right: -22px; bottom: 76px; width: 68px; height: 68px; display: grid; place-items: center; border: 1px solid rgba(178,138,75,.5); border-radius: 50%; background: var(--paper); color: var(--gold); font-family: var(--serif); font-size: 22px; box-shadow: var(--shadow); }
+
+    .story { background: var(--card); }
+    .story-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 90px; align-items: start; }
+    .story-aside { position: sticky; top: 122px; }
+    .story-aside .eyebrow { margin-bottom: 17px; }
+    .story-aside h2 { max-width: 400px; }
+    .story-aside p { max-width: 375px; color: var(--muted); }
+    .timeline { position: relative; padding-left: 29px; }
+    .timeline::before { position: absolute; top: 11px; bottom: 22px; left: 5px; width: 1px; background: var(--gold-light); content: ""; }
+    .timeline-item { position: relative; padding: 0 0 35px 20px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before { position: absolute; top: 8px; left: -29px; width: 11px; height: 11px; border: 2px solid var(--gold); border-radius: 50%; background: var(--card); content: ""; }
+    .timeline-item small { display: block; margin-bottom: 8px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .timeline-item h3 { margin-bottom: 8px; font-size: 22px; }
+    .timeline-item p { max-width: 520px; margin-bottom: 0; color: var(--muted); font-size: 14px; }
+
+    .method { background: var(--paper); }
+    .method .section-heading { margin-inline: auto; text-align: center; }
+    .method .section-heading .eyebrow { justify-content: center; }
+    .method .section-heading p { margin-inline: auto; }
+    .alphabet-card { overflow: hidden; border: 1px solid rgba(32,44,56,.1); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+    .alphabet-row { display: grid; grid-template-columns: 88px 1fr; align-items: center; min-height: 100px; padding: 20px 30px; }
+    .alphabet-row + .alphabet-row { border-top: 1px solid var(--line); }
+    .row-label { color: #858882; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .alphabet-letters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px; color: var(--navy); font-family: var(--serif); font-size: clamp(13px, 2vw, 19px); letter-spacing: .025em; }
+    .alphabet-row:last-child .alphabet-letters { color: var(--gold); }
+    .alphabet-pairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 20px; }
+    .pair-card { padding: 18px 12px 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,253,248,.64); text-align: center; transition: transform .2s, border-color .2s; }
+    .pair-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+    .pair-card strong { display: block; color: var(--navy); font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: .14em; }
+    .pair-card small { color: #848882; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .method-note { display: flex; align-items: flex-start; gap: 13px; max-width: 720px; margin: 28px auto 0; padding: 17px 20px; border-left: 2px solid var(--gold); background: rgba(255,253,248,.55); color: var(--muted); font-size: 13px; }
+    .method-note strong { color: var(--navy); }
+    .note-icon { color: var(--gold); font-size: 18px; line-height: 1.3; }
+
+    .example { padding: 0 0 112px; background: var(--paper); }
+    .example-panel {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: .8fr 1.2fr;
+      align-items: center; gap: 42px; padding: 48px 54px;
+      border-radius: 26px; background: var(--navy); color: #f9f6ef;
+    }
+    .example-panel::after { position: absolute; right: -70px; bottom: -190px; width: 360px; height: 360px; border: 1px solid rgba(221,198,155,.18); border-radius: 50%; box-shadow: 0 0 0 34px rgba(221,198,155,.035), 0 0 0 72px rgba(221,198,155,.025); content: ""; }
+    .example-copy, .example-visual { position: relative; z-index: 1; }
+    .example-copy .eyebrow { margin-bottom: 17px; color: var(--gold-light); }
+    .example-copy h2 { margin-bottom: 12px; font-size: clamp(2rem, 3.5vw, 2.8rem); }
+    .example-copy p { margin-bottom: 0; color: rgba(249,246,239,.68); font-size: 14px; }
+    .word-conversion { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: center; gap: 8px; }
+    .word-block { padding: 23px 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(255,255,255,.055); text-align: center; }
+    .word-block small { display: block; margin-bottom: 13px; color: var(--gold-light); font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+    .word { display: flex; justify-content: center; gap: 9px; font-family: var(--serif); font-size: clamp(30px, 4.5vw, 43px); letter-spacing: .08em; }
+    .word span { display: inline-block; animation: letter-rise .6s both; }
+    .word span:nth-child(2) { animation-delay: .14s; }
+    .word span:nth-child(3) { animation-delay: .28s; }
+    .word-block:last-child .word { color: var(--gold-light); }
+    .conversion-arrow { color: var(--gold-light); font-size: 24px; text-align: center; }
+    .steps { display: flex; justify-content: center; gap: 13px; margin-top: 15px; }
+    .steps span { padding: 6px 9px; border: 1px solid rgba(255,255,255,.11); border-radius: 8px; color: rgba(249,246,239,.72); font-size: 11px; }
+    .steps b { color: var(--gold-light); }
+    @keyframes letter-rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tool-section { position: relative; overflow: hidden; background: #eae3d5; }
+    .tool-section::before { position: absolute; top: -240px; left: -200px; width: 520px; height: 520px; border: 1px solid rgba(178,138,75,.18); border-radius: 50%; box-shadow: 0 0 0 42px rgba(178,138,75,.035), 0 0 0 88px rgba(178,138,75,.025); content: ""; }
+    .tool-section .container { position: relative; z-index: 1; }
+    .tool-heading { max-width: 660px; margin-bottom: 42px; }
+    .tool-heading .eyebrow { margin-bottom: 17px; }
+    .tool-heading p { max-width: 540px; margin-bottom: 0; color: var(--muted); }
+    .tool-card { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid rgba(32,44,56,.09); border-radius: 24px; background: var(--card); box-shadow: 0 24px 75px rgba(38,42,42,.11); }
+    .tool-pane { min-width: 0; padding: 34px; }
+    .tool-pane + .tool-pane { border-left: 1px solid var(--line); background: rgba(245,241,232,.48); }
+    .pane-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .pane-label label, .pane-label span { color: var(--navy); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .pane-label small { color: #92958f; font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    textarea { width: 100%; min-height: 190px; resize: vertical; padding: 17px; border: 1px solid var(--line); border-radius: 13px; outline: none; background: #fffefa; color: var(--ink); font-size: 15px; line-height: 1.7; transition: border-color .2s, box-shadow .2s; }
+    textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(178,138,75,.12); }
+    textarea::placeholder { color: #a4a49d; }
+    #result { min-height: 190px; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--navy); }
+    .result-placeholder { color: #a4a49d !important; }
+    .tool-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .tool-button { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid var(--navy); border-radius: 99px; background: var(--navy); color: white; font-size: 11px; font-weight: 700; transition: transform .2s, background .2s; }
+    .tool-button:hover:not(:disabled) { transform: translateY(-2px); background: var(--navy-deep); }
+    .tool-button.secondary { border-color: var(--line); background: transparent; color: var(--navy); }
+    .tool-button.secondary:hover:not(:disabled) { background: white; }
+    .tool-button:disabled { cursor: not-allowed; opacity: .43; }
+    .tool-button .glyph { font-size: 15px; }
+    .status { min-height: 22px; margin: 12px 0 0; color: #617257; font-size: 12px; }
+    .status.error { color: #a24034; }
+    .tool-footnote { margin: 18px 0 0; color: #7d827e; font-size: 11px; }
+
+    .facts { background: var(--card); }
+    .facts-heading { display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+    .facts-heading .section-heading { margin-bottom: 44px; }
+    .fact-count { padding-bottom: 51px; color: #a0a097; font-family: var(--serif); font-size: 14px; }
+    .fact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .fact-card { min-height: 200px; padding: 26px; border: 1px solid var(--line); border-radius: 17px; background: #fffefa; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+    .fact-card:hover { transform: translateY(-5px); border-color: rgba(178,138,75,.4); box-shadow: 0 14px 35px rgba(32,44,56,.07); }
+    .fact-icon { width: 39px; height: 39px; display: grid; place-items: center; margin-bottom: 19px; border: 1px solid rgba(178,138,75,.34); border-radius: 50%; color: var(--gold); font-family: var(--serif); font-size: 17px; }
+    .fact-card h3 { margin-bottom: 8px; color: var(--navy); font-size: 19px; }
+    .fact-card p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+
+    .closing { padding: 100px 0; background: var(--navy); color: #f9f6ef; text-align: center; }
+    .closing .eyebrow { justify-content: center; margin-bottom: 19px; color: var(--gold-light); }
+    .closing h2 { max-width: 680px; margin: 0 auto 20px; font-size: clamp(2.2rem, 4.5vw, 3.7rem); }
+    .closing p { max-width: 700px; margin: 0 auto 30px; color: rgba(249,246,239,.7); }
+    .closing .button { border-color: var(--gold-light); background: var(--gold-light); color: var(--navy-deep); }
+    .closing .button:hover { background: #ead9b9; }
+    .site-footer { padding: 27px 0; background: var(--navy-deep); color: rgba(255,255,255,.67); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-size: 11px; }
+    .footer-brand { color: white; font-weight: 700; letter-spacing: .11em; }
+    .footer-project { color: rgba(255,255,255,.56); }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 900px) {
+      .nav { gap: 15px; }
+      .nav a { font-size: 11px; }
+      .header-cta { display: none; }
+      .hero-grid { grid-template-columns: 1fr .82fr; gap: 32px; }
+      .cipher-art { padding: 23px; }
+      .story-grid { gap: 48px; }
+      .example-panel { padding: 38px; gap: 26px; }
+      .tool-pane { padding: 26px; }
+      .fact-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 36px, 520px); }
+      .section { padding: 78px 0; }
+      .header-inner { min-height: 67px; }
+      .menu-toggle { display: grid; place-items: center; }
+      .nav {
+        position: absolute; top: calc(100% + 1px); left: 0; right: 0;
+        display: none; align-items: stretch; gap: 0; padding: 9px 18px 16px;
+        border-bottom: 1px solid var(--line); background: var(--paper);
+      }
+      .nav.open { display: flex; flex-direction: column; }
+      .nav a { padding: 12px 5px; border-bottom: 1px solid rgba(32,44,56,.07); font-size: 13px; }
+      .nav a:last-child { border-bottom: 0; }
+      .hero { min-height: auto; padding: 65px 0 77px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 45px; }
+      .hero h1 { max-width: 520px; font-size: clamp(3rem, 13vw, 4.55rem); }
+      .hero-copy > p { font-size: 15px; }
+      .hero-note { margin-top: 28px; }
+      .cipher-art { width: min(100% - 12px, 450px); justify-self: center; transform: rotate(.5deg); }
+      .floating-seal { right: -12px; bottom: 55px; width: 57px; height: 57px; }
+      .story-grid { grid-template-columns: 1fr; gap: 37px; }
+      .story-aside { position: static; }
+      .section-heading { margin-bottom: 36px; }
+      .alphabet-row { grid-template-columns: 1fr; gap: 11px; padding: 20px; }
+      .alphabet-letters { justify-content: flex-start; gap: 7px 10px; }
+      .alphabet-pairs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+      .pair-card { padding: 13px 5px 11px; }
+      .pair-card strong { font-size: 18px; letter-spacing: .03em; }
+      .pair-card small { font-size: 7px; letter-spacing: 0; }
+      .example { padding-bottom: 78px; }
+      .example-panel { grid-template-columns: 1fr; gap: 27px; padding: 30px 22px; }
+      .word-conversion { grid-template-columns: 1fr 28px 1fr; gap: 4px; }
+      .word-block { padding: 18px 7px; }
+      .word-block small { font-size: 8px; letter-spacing: .09em; }
+      .word { gap: 5px; }
+      .steps { gap: 6px; }
+      .steps span { padding: 6px; font-size: 10px; }
+      .tool-card { grid-template-columns: 1fr; }
+      .tool-pane { padding: 23px 20px; }
+      .tool-pane + .tool-pane { border-top: 1px solid var(--line); border-left: 0; }
+      textarea, #result { min-height: 145px; }
+      .tool-button { flex: 1 1 auto; }
+      .facts-heading { display: block; }
+      .facts-heading .section-heading { margin-bottom: 30px; }
+      .fact-count { display: none; }
+      .fact-grid { grid-template-columns: 1fr; gap: 11px; }
+      .fact-card { min-height: auto; padding: 22px; }
+      .fact-icon { margin-bottom: 12px; }
+      .closing { padding: 78px 0; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Atbasz — strona główna"><span class="brand-mark" aria-hidden="true">א</span><span>ATBASZ</span></a>
+      <nav class="nav" id="site-nav" aria-label="Nawigacja główna">
+        <a href="#historia">Historia</a><a href="#zasada">Zasada działania</a><a href="#przyklad">Przykład</a><a href="#szyfr">Kalkulator</a><a href="#ciekawostki">Ciekawostki</a>
+      </nav>
+      <a class="header-cta" href="#szyfr">Wypróbuj szyfr <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="site-nav">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal visible">
+          <span class="eyebrow">Klasyczna kryptografia · odwrócony alfabet</span>
+          <h1>Atbasz <span>tajemnica</span> odwróconego alfabetu</h1>
+          <p>Poznaj jeden z najstarszych szyfrów i odkryj, jak zwykłe litery mogą ukrywać tajemnicze wiadomości.</p>
+          <div class="hero-actions">
+            <a class="button" href="#zasada">Odkryj, jak działa <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="button button-light" href="#szyfr">Zaszyfruj wiadomość</a>
+          </div>
+          <div class="hero-note"><span class="note-seal" aria-hidden="true">א–ת</span><span><strong>Bez klucza. Bez komplikacji.</strong><br>Jedna prosta zamiana, wiele możliwości.</span></div>
+        </div>
+        <div class="cipher-art reveal visible" aria-label="Graficzna ilustracja liter w szyfrze Atbasz">
+          <div class="art-topline"><span>Notatki kryptografa · 01</span><span>א ↔ ת</span></div>
+          <div class="letter-board" aria-hidden="true">
+            <span class="letter-tile">A</span><span class="letter-tile">B</span><span class="letter-tile">C</span><span class="letter-tile">D</span><span class="letter-tile">E</span><span class="letter-tile">F</span>
+            <span class="letter-tile">G</span><span class="letter-tile">H</span><span class="letter-tile">I</span><span class="letter-tile">J</span><span class="letter-tile">K</span><span class="letter-tile">L</span>
+            <span class="letter-tile">M</span><span class="letter-tile">N</span><span class="letter-tile">O</span><span class="letter-tile">P</span><span class="letter-tile">Q</span><span class="letter-tile">R</span>
+          </div>
+          <div class="art-rule"></div>
+          <div class="art-pair"><span>A B C D E</span><small>zamień na</small><span>Z Y X W V</span></div>
+          <div class="art-foot"><span>Alfabet jawny</span><span>Alfabet odwrócony</span></div>
+          <span class="floating-seal" aria-hidden="true">א↔ת</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="story section" id="historia">
+      <div class="container story-grid">
+        <div class="story-aside reveal">
+          <span class="eyebrow">Ślad w historii</span>
+          <h2>Stary alfabet, nowy porządek</h2>
+          <p>Atbasz nie powstał wczoraj — jego prostota prowadzi nas do początków zapisywania i ukrywania słów.</p>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item reveal">
+            <small>Korzenie</small>
+            <h3>Hebrajska gra liter</h3>
+            <p>Atbasz wywodzi się z tradycji hebrajskiej. Jego nazwa opisuje pary liter na przeciwnych końcach alfabetu: alef (א) zamienia się w taw (ת), a bet (ב) w szin (ש).</p>
+          </article>
+          <article class="timeline-item reveal">
+            <small>Rodzaj szyfru</small>
+            <h3>Podstawienie zamiast klucza</h3>
+            <p>To szyfr podstawieniowy: każda litera otrzymuje stały odpowiednik. W hebrajskich tekstach, między innymi w tradycji biblijnej, taka zamiana mogła ukrywać nazwę lub znaczenie słowa.</p>
+          </article>
+          <article class="timeline-item reveal">
+            <small>Po co szyfrowano?</small>
+            <h3>Ukryć, zaciekawić, zinterpretować</h3>
+            <p>Proste kodowanie pozwalało osłonić treść przed przypadkowym czytelnikiem, przekazywać wiadomość w nieoczywistej formie lub nadać tekstowi dodatkową warstwę interpretacji. Nie było jednak silną ochroną.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="method section" id="zasada">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Zasada w jednym ruchu</span>
+          <h2>Alfabet staje na głowie</h2>
+          <p>Pierwszą literę zamień na ostatnią, drugą na przedostatnią — i kontynuuj aż do środka. Każda para jest swoim lustrzanym odbiciem.</p>
+        </div>
+        <div class="alphabet-card reveal" aria-label="Zestawienie alfabetu i jego odwróconej kolejności">
+          <div class="alphabet-row"><span class="row-label">Alfabet</span><div class="alphabet-letters">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</div></div>
+          <div class="alphabet-row"><span class="row-label">Od tyłu</span><div class="alphabet-letters">Z Y X W V U T S R Q P O N M L K J I H G F E D C B A</div></div>
+        </div>
+        <div class="alphabet-pairs reveal" aria-label="Przykładowe zamiany liter">
+          <div class="pair-card"><strong>A <span aria-hidden="true">↔</span> Z</strong><small>pierwsza / ostatnia</small></div>
+          <div class="pair-card"><strong>B <span aria-hidden="true">↔</span> Y</strong><small>druga / przedostatnia</small></div>
+          <div class="pair-card"><strong>C <span aria-hidden="true">↔</span> X</strong><small>trzecia / trzecia od końca</small></div>
+          <div class="pair-card"><strong>D <span aria-hidden="true">↔</span> W</strong><small>czwarta / czwarta od końca</small></div>
+          <div class="pair-card"><strong>E <span aria-hidden="true">↔</span> V</strong><small>piąta / piąta od końca</small></div>
+        </div>
+        <p class="method-note reveal"><span class="note-icon" aria-hidden="true">↻</span><span><strong>Odszyfruj w ten sam sposób.</strong> Atbasz jest swoją własną odwrotnością: zamiana drugi raz przywraca pierwotny tekst.</span></p>
+      </div>
+    </section>
+
+    <section class="example" id="przyklad">
+      <div class="container">
+        <div class="example-panel reveal">
+          <div class="example-copy">
+            <span class="eyebrow">Zobacz na przykładzie</span>
+            <h2>Trzy litery,<br>jedna zamiana</h2>
+            <p>Sprawdź, co dzieje się ze słowem „KOT”. Wystarczy odszukać każdą literę w alfabecie i zamienić ją na jej parę.</p>
+          </div>
+          <div class="example-visual">
+            <div class="word-conversion">
+              <div class="word-block"><small>Tekst jawny</small><div class="word" aria-label="KOT"><span>K</span><span>O</span><span>T</span></div></div>
+              <span class="conversion-arrow" aria-hidden="true">→</span>
+              <div class="word-block"><small>Tekst zaszyfrowany</small><div class="word" aria-label="PLG"><span>P</span><span>L</span><span>G</span></div></div>
+            </div>
+            <div class="steps"><span><b>K</b> → P</span><span><b>O</b> → L</span><span><b>T</b> → G</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section section" id="szyfr">
+      <div class="container">
+        <div class="tool-heading reveal">
+          <span class="eyebrow">Twoja kolej</span>
+          <h2>Zamień własną wiadomość</h2>
+          <p>Wpisz tekst i wybierz operację. Spacje, cyfry, interpunkcja oraz polskie znaki pozostaną bez zmian.</p>
+        </div>
+        <div class="tool-card reveal">
+          <div class="tool-pane">
+            <div class="pane-label"><label for="message">Twoja wiadomość</label><small>Litery A–Z</small></div>
+            <textarea id="message" rows="6" placeholder="Wpisz wiadomość, np. Tajemnica czeka!"></textarea>
+            <div class="tool-actions">
+              <button class="tool-button" id="encrypt" type="button"><span class="glyph" aria-hidden="true">⌁</span>Zaszyfruj</button>
+              <button class="tool-button secondary" id="decrypt" type="button"><span class="glyph" aria-hidden="true">↻</span>Odszyfruj</button>
+              <button class="tool-button secondary" id="clear" type="button"><span class="glyph" aria-hidden="true">×</span>Wyczyść</button>
+            </div>
+          </div>
+          <div class="tool-pane">
+            <div class="pane-label"><span>Wynik</span><small id="result-label">Gotowy na wiadomość</small></div>
+            <div id="result" class="result-placeholder" role="status" aria-live="polite">Tutaj pojawi się tekst po zamianie liter.</div>
+            <div class="tool-actions">
+              <button class="tool-button" id="copy" type="button" disabled=""><span class="glyph" aria-hidden="true">▢</span>Kopiuj wynik</button>
+            </div>
+            <p class="status" id="copy-status" aria-live="polite"></p>
+            <p class="tool-footnote">Atbasz działa identycznie w obu kierunkach — wybierz dowolny przycisk.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts section" id="ciekawostki">
+      <div class="container">
+        <div class="facts-heading">
+          <div class="section-heading reveal">
+            <span class="eyebrow">Małe wielkie fakty</span>
+            <h2>Atbasz w pigułce</h2>
+            <p>Prosty pomysł, który przetrwał wieki — i kilka rzeczy, które warto o nim wiedzieć.</p>
+          </div>
+          <span class="fact-count" aria-hidden="true">01 — 05</span>
+        </div>
+        <div class="fact-grid">
+          <article class="fact-card reveal"><span class="fact-icon" aria-hidden="true">✳</span><h3>Stary sposób</h3><p>Atbasz zalicza się do najstarszych znanych szyfrów podstawieniowych.</p></article>
+          <article class="fact-card reveal"><span class="fact-icon" aria-hidden="true">א</span><h3>Imię z liter</h3><p>Nazwa nawiązuje do hebrajskich par: alef–taw oraz bet–szin.</p></article>
+          <article class="fact-card reveal"><span class="fact-icon" aria-hidden="true">◇</span><h3>Bez tajnego klucza</h3><p>Nie potrzebujesz hasła ani tabeli kluczy — wystarczy odwrócony alfabet.</p></article>
+          <article class="fact-card reveal"><span class="fact-icon" aria-hidden="true">↻</span><h3>Ten sam ruch</h3><p>Szyfrowanie i odszyfrowywanie to dokładnie ta sama operacja.</p></article>
+          <article class="fact-card reveal"><span class="fact-icon" aria-hidden="true">!</span><h3>Nie do ochrony danych</h3><p>Łatwo go odgadnąć, dlatego nie zapewnia współczesnego bezpieczeństwa informacji.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container reveal">
+        <span class="eyebrow">Na zakończenie</span>
+        <h2>Prosta zamiana, ciekawa historia</h2>
+        <p>Szyfr Atbasz pokazuje, że nawet najprostsza zamiana liter może stać się sposobem na ukrycie wiadomości. Choć dziś nie zapewnia prawdziwego bezpieczeństwa, pozostaje ciekawym przykładem historii kryptografii.</p>
+        <a class="button" href="#szyfr">Wypróbuj szyfr <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">ATBASZ <span aria-hidden="true">|</span> Poznaj tajemnice kryptografii</span>
+      <span class="footer-project">Projekt edukacyjny – szyfry i kryptografia</span>
+    </div>
+  </footer>
+
+  <script>
+    // Atbasz odwraca wyłącznie litery alfabetu łacińskiego A–Z, zachowując ich wielkość.
+    function atbash(text) {
+      return Array.from(text, character => {
+        const code = character.charCodeAt(0);
+        if (code >= 65 && code <= 90) return String.fromCharCode(90 - (code - 65));
+        if (code >= 97 && code <= 122) return String.fromCharCode(122 - (code - 97));
+        return character;
+      }).join("");
+    }
+
+    const message = document.querySelector("#message");
+    const result = document.querySelector("#result");
+    const resultLabel = document.querySelector("#result-label");
+    const copyButton = document.querySelector("#copy");
+    const copyStatus = document.querySelector("#copy-status");
+    let hasResult = false;
+
+    function transformMessage(action) {
+      result.textContent = atbash(message.value);
+      result.classList.remove("result-placeholder");
+      resultLabel.textContent = action === "encrypt" ? "Tekst zaszyfrowany" : "Tekst odszyfrowany";
+      copyStatus.textContent = "";
+      copyStatus.classList.remove("error");
+      hasResult = true;
+      copyButton.disabled = result.textContent.length === 0;
+    }
+
+    document.querySelector("#encrypt").addEventListener("click", () => transformMessage("encrypt"));
+    document.querySelector("#decrypt").addEventListener("click", () => transformMessage("decrypt"));
+
+    document.querySelector("#clear").addEventListener("click", () => {
+      message.value = "";
+      result.textContent = "Tutaj pojawi się tekst po zamianie liter.";
+      result.classList.add("result-placeholder");
+      resultLabel.textContent = "Gotowy na wiadomość";
+      copyStatus.textContent = "";
+      copyStatus.classList.remove("error");
+      hasResult = false;
+      copyButton.disabled = true;
+      message.focus();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (!hasResult || !result.textContent) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(result.textContent);
+        } else {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(result);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          const copied = document.execCommand("copy");
+          selection.removeAllRanges();
+          if (!copied) throw new Error("Schowek jest niedostępny.");
+        }
+        copyStatus.textContent = "Wynik skopiowano do schowka.";
+        copyStatus.classList.remove("error");
+      } catch (error) {
+        copyStatus.textContent = "Nie udało się skopiować wyniku. Zaznacz go i skopiuj ręcznie.";
+        copyStatus.classList.add("error");
+      }
+    });
+
+    const menuToggle = document.querySelector("#menu-toggle");
+    const siteNav = document.querySelector("#site-nav");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") !== "true";
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Zamknij menu" : "Otwórz menu");
+      menuToggle.textContent = isOpen ? "×" : "☰";
+      siteNav.classList.toggle("open", isOpen);
+    });
+    siteNav.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        siteNav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Otwórz menu");
+        menuToggle.textContent = "☰";
+      }
+    });
+
+    // Sekcje pojawiają się łagodnie, a bez IntersectionObserver treść pozostaje widoczna.
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+    } else {
+      document.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
+    }
+  </script>
+
+
+</body></html>
